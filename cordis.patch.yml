@@ -1,0 +1,7 @@
+# Continuous Thinking bundle — one loader row (host + client in one package).
+# Host half: package "." export (lib/index.js) registers /api/continuous-thinking/*
+# on webServer. Client half: "./client" export, platform web.
+- insert:
+    - id: continuous-thinking
+      name: dsh-continuous-thinking
+      config: {}

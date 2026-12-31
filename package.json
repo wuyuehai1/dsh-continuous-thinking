@@ -1,0 +1,49 @@
+{
+  "name": "dsh-continuous-thinking",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Continuous Thinking for DSH: a ChatGPT-style streaming reasoning loop (multi-round budget-forcing) with a DSH web panel. Host routes under /api/continuous-thinking/*, client panel registered on the web profile.",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "README.md",
+    "LICENSE",
+    "cordis.patch.yml",
+    "lib/index.js",
+    "lib/routes.js",
+    "lib/engine.js",
+    "lib/store.js",
+    "lib/auth.js",
+    "lib/client.js",
+    "docs/API.md",
+    "test/engine.test.mjs",
+    "test/routes.test.mjs",
+    "tools/ui-verify.mjs"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    },
+    "compatibility": {
+      "dsh": ">=0.2.0"
+    }
+  },
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "plugin",
+    "continuous-thinking",
+    "reasoning"
+  ]
+}
