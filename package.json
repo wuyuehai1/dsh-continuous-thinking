@@ -16,13 +16,16 @@
     "lib/index.js",
     "lib/routes.js",
     "lib/engine.js",
+    "lib/mode.js",
     "lib/store.js",
     "lib/auth.js",
     "lib/client.js",
     "docs/API.md",
     "test/engine.test.mjs",
     "test/routes.test.mjs",
-    "tools/ui-verify.mjs"
+    "test/mode.test.mjs",
+    "tools/ui-verify.mjs",
+    "tools/decide-mode.mjs"
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs"

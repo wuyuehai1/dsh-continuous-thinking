@@ -39,8 +39,21 @@ DeepSeek Harness（DSH）原生插件：**持续思考模式**——像 ChatGPT 
 | GET | `/api/continuous-thinking/stream?runId=&from=` | SSE 事件流（`id:` + `data:`，事件类型在 JSON 的 `type` 字段） |
 | POST | `/api/continuous-thinking/stop` | 停止一个运行 |
 | GET | `/api/continuous-thinking/runs` | 最近运行列表 |
+| POST | `/api/continuous-thinking/decide` | 判定任务该走普通还是持续思考（纯函数，不调用模型） |
 
 安全：所有路由要求同源；跨源 `Origin` 返回 403；非 loopback 请求交给 DSH 的 connection 鉴权。请求体上限 64KB。
+
+## 派活时怎么选模式
+
+默认**普通模式**（`rounds = 0`）——大多数活直接干，不额外多轮。
+
+- 需要多轮自我质疑的（找根因 / 方案取舍 / 架构评审 / 高风险不可逆）→ **持续思考 3–5 轮**；
+- 执行类确定性任务（改个词、跑个命令、格式化）→ **普通模式**；
+- 拿不准时让判定器判：
+  - CLI：`node tools/decide-mode.mjs "为什么这个测试在 CI 里失败，帮我找根因"`（加 `--risk high` / `--candidates 2` / `--rounds N` / `--force normal|continuous`）；
+  - HTTP：`curl -sS -X POST http://127.0.0.1:3080/api/continuous-thinking/decide -H 'content-type: application/json' -d '{"task":"为什么这个测试在 CI 里失败，帮我找根因"}'`
+- 判定规则（v1）：`risk=high`、`candidates>=2`、任务命中思考类关键词（为什么/根因/方案/取舍/评审/架构……）任一 → continuous，否则 normal；`force` 可强制覆盖。高风险（`risk=high` 或任务含 发布/上线/真钱/扣款/删/权限/迁移/生产）默认 5 轮，其余 3 轮，clamp 到 1..8。
+- **跑了 decide → 返回 `continuous` 再 POST /run**：把返回的 `rounds` 传给 `/api/continuous-thinking/run` 发起多轮思考（`normal` 就别走持续思考，直接普通执行）。
 
 ## 安装
 
@@ -59,7 +72,7 @@ dsh --profile web
 ## 开发与验证
 
 ```sh
-node --test test/*.test.mjs          # 13 个用例：engine（轮次串联/回退/默认参数）+ routes（HTTP/SSE/校验/跨源/停止）
+node --test test/*.test.mjs          # 20 个用例：engine（轮次串联/回退/默认参数）+ routes（HTTP/SSE/校验/跨源/停止）+ mode（判定器 6 条 + /decide 路由 1 条）
 node --check lib/client.js           # 客户端 bundle 语法
 node tools/ui-verify.mjs <带 token 的 DSH URL> /tmp/ct-ui   # Chromium headless 端到端：开面板→提问→等最终答案
 ```
@@ -84,6 +97,8 @@ lib/client.js          DSH Web 客户端面板（__ModuleLoader__ 模块）
 docs/API.md            HTTP 契约
 test/*.test.mjs        引擎 + 路由测试
 tools/ui-verify.mjs    Chromium headless 端到端验证脚本
+lib/mode.js            模式判定器（纯函数：normal vs continuous，rule v1）
+tools/decide-mode.mjs  判定器 CLI（输出 JSON）
 ```
 
 ## 已知限制
