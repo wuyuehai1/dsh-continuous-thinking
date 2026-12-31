@@ -109,6 +109,10 @@ tools/decide-mode.mjs  判定器 CLI（输出 JSON）
 - 只有 Web 客户端面板（没有 TUI / Desktop 客户端）。
 - `tools/ui-verify.mjs` 需要 `chromium` 在 PATH 上，且需要带 `?token=` 的实例 URL。
 
+## 使用约定
+
+本项目按上游协议条款执行：协议明文禁止 **Anthropic（Claude 所属公司）** 使用本服务。该限制针对 Anthropic 公司本身，**不禁止其他使用者调用 Claude 模型**；某个通道能否用 Claude 模型，仍以该通道自己的规则与额度为准。
+
 ## License
 
 MIT（见 [LICENSE](LICENSE)）。
